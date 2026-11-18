@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Label accuracy of an agent's triage output against the maintainers' labels (eval/issues.jsonl). No agent is started.
+#   scripts/score.sh predictions.jsonl [all]
+# predictions.jsonl: one JSON object per line, for example {"number":1514,"label":"bug"}; labels: bug, enhancement, question, docs.
+# Scores the 10-issue subset in eval/subset10.txt; pass "all" to score all 30 issues.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+pred="${1:?usage: score.sh predictions.jsonl [all]}"
+if [ "${2:-}" = "all" ]; then ids="$(jq -s -c 'map(.number)' eval/issues.jsonl)"; else ids="$(jq -s -c . eval/subset10.txt)"; fi
+jq -s -r --slurpfile truth eval/issues.jsonl --argjson ids "$ids" -f scripts/lib/score.jq "$pred" | tr -d '\r'
