@@ -1,0 +1,5 @@
+Triage the GitHub issues of the mockito/mockito project in logs/triage-input.jsonl. It has one JSON object per line with number, title and body.
+Classify each issue as exactly one of: bug, enhancement, question, docs.
+You need these five files: logs/triage-input.jsonl, repo-docs/README.md, repo-docs/.github/CONTRIBUTING.md, repo-docs/.github/MAINTENANCE.md, repo-docs/doc/custom-argument-matching.md.
+Read them one at a time: one Read call per message, and wait for each result before the next Read.
+Then answer with one JSON object per line and nothing else, in the form {"number":<issue number>,"label":"<label>","reply":"<first reply to the author, at most two sentences>","source":"<path of the doc file the reply is based on, or null>"}.
