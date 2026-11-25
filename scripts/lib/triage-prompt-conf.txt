@@ -1,0 +1,4 @@
+Triage the GitHub issues of the mockito/mockito project in logs/triage-input.jsonl. Read that file once. It has one JSON object per line with number, title and body.
+Classify each issue as exactly one of: bug, enhancement, question, docs.
+Also give a confidence between 0 and 1: how sure you are that the maintainers used this label. Use a low value when the issue could fit more than one label.
+Answer with one JSON object per line and nothing else, in the form {"number":<issue number>,"label":"<label>","confidence":<0 to 1>}.
