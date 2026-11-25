@@ -16,20 +16,32 @@ pwsh -NoProfile -File scripts/run-stream.ps1 none
 pwsh -NoProfile -File scripts/run-stream.ps1 open
 ```
 
-Re-read the last request of any saved session at no cost (default: the newest). The `latency-report` skill wraps it:
+Right after the `open` run, get the path of its events file. Do not rely on "the newest session": once you chat with the agent, the newest session is that chat, not the run. This picks the newest session that ran in `triage-work`:
 
 ```bash
-bash scripts/latency.sh
+for f in $(ls -t ~/.copilot/session-state/*/events.jsonl); do head -1 "$f" | grep -q triage-work && { echo "$f"; break; }; done
 ```
 
 ```powershell
-pwsh -NoProfile -File scripts/latency.ps1
+(Get-ChildItem "$HOME/.copilot/session-state/*/events.jsonl" | Sort-Object LastWriteTime -Descending | Where-Object { (Get-Content $_ -TotalCount 1) -like '*triage-work*' } | Select-Object -First 1).FullName
+```
+
+Re-read the last request of that session at no cost (the `latency-report` skill wraps it):
+
+```bash
+bash scripts/latency.sh <events.jsonl>
+```
+
+```powershell
+pwsh -NoProfile -File scripts/latency.ps1 <events.jsonl>
 ```
 
 ## Prompt for the agent
 
+Replace `<events.jsonl>` with the path you printed above.
+
 ```
-Use the latency-report skill on the newest session (the open run). How many model calls and tool calls were there? What share of the wall clock was waiting for the first token, generating, and waiting for tools? What is the single biggest cost in time?
+Use the latency-report skill on <events.jsonl> (the open run). How many model calls and tool calls were there? What share of the wall clock was waiting for the first token, generating, and waiting for tools? What is the single biggest cost in time?
 ```
 
 ## Expected answer

@@ -17,10 +17,22 @@ foreach ($i in 1..3) { $env:STREAM_TAG = "-$i"; pwsh -NoProfile -File scripts/ru
 Remove-Item Env:STREAM_TAG
 ```
 
+Right after the six runs, get the paths of their events files. Do not rely on "the six newest sessions": your chat with the agent is a session too. This lists the six newest sessions that ran in `triage-work`, newest first (so the three `par` runs, then the three `seq` runs):
+
+```bash
+n=0; for f in $(ls -t ~/.copilot/session-state/*/events.jsonl); do head -1 "$f" | grep -q triage-work && { echo "$f"; n=$((n+1)); [ $n -eq 6 ] && break; }; done
+```
+
+```powershell
+(Get-ChildItem "$HOME/.copilot/session-state/*/events.jsonl" | Sort-Object LastWriteTime -Descending | Where-Object { (Get-Content $_ -TotalCount 1) -like '*triage-work*' } | Select-Object -First 6).FullName
+```
+
 ## Prompt for the agent
 
+Replace `<six events files>` with the six paths you printed above.
+
 ```
-Use the latency-report skill on the sessions of the three seq and three par runs (the six newest). For each mode give the number of model calls, the most tool calls in one message, the total wait to first token, the wall clock and the cost. What did parallel calls save?
+Use the latency-report skill on each of these sessions, three par runs and then three seq runs: <six events files>. For each mode give the number of model calls, the most tool calls in one message, the total wait to first token, the wall clock and the cost (read the cost with scripts/report). What did parallel calls save?
 ```
 
 ## Expected answer

@@ -14,6 +14,16 @@ bash scripts/run-stream.sh par
 pwsh -NoProfile -File scripts/run-stream.ps1 par
 ```
 
+Right after that run, get the path of its events file. Do not rely on "the newest session": once you chat with the agent, the newest session is that chat, not the run. This picks the newest session that ran in `triage-work`:
+
+```bash
+for f in $(ls -t ~/.copilot/session-state/*/events.jsonl); do head -1 "$f" | grep -q triage-work && { echo "$f"; break; }; done
+```
+
+```powershell
+(Get-ChildItem "$HOME/.copilot/session-state/*/events.jsonl" | Sort-Object LastWriteTime -Descending | Where-Object { (Get-Content $_ -TotalCount 1) -like '*triage-work*' } | Select-Object -First 1).FullName
+```
+
 To see the streaming yourself, run the same prompt with `--stream on` in a terminal and time the first line:
 
 ```bash
@@ -26,8 +36,10 @@ Set-Location ../triage-work; Measure-Command { copilot -p (Get-Content -Raw tria
 
 ## Prompt for the agent
 
+Replace `<events.jsonl>` with the path you printed above.
+
 ```
-Use the latency-report skill on the newest session (the par run). How long was the wait to the first token of each call, and how much of the wall clock was generation? Why can early cancel not save the wait?
+Use the latency-report skill on <events.jsonl> (the par run). How long was the wait to the first token of each call, and how much of the wall clock was generation? Why can early cancel not save the wait?
 ```
 
 ## Expected answer
