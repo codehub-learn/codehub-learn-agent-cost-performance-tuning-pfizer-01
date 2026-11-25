@@ -8,7 +8,7 @@
    else . end) | .out)
 | map(.u as $u | {
     req: .n,
-    model: ($u.responseModel // $u.model),
+    model: (($u.responseModel // $u.model) | sub("^(?<a>claude-[a-z]+-[0-9]+)[.](?<b>[0-9]+)$"; "\(.a)-\(.b)")),
     in: ($u.inputTokens - ($u.cacheReadTokens // 0) - ($u.cacheWriteTokens // 0)),
     out: $u.outputTokens,
     cr: ($u.cacheReadTokens // 0),
