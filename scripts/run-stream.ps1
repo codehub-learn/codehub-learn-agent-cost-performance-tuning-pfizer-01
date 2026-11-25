@@ -27,6 +27,8 @@ if ($agent -eq 'copilot') {
   $pred = "logs/predictions-$Mode$tag.jsonl"
   Push-Location ../triage-work
   try { $res = copilot -p (Get-Content triage-prompt.txt -Raw) --model claude-haiku-5.5 --max-ai-credits 30 --deny-tool shell --deny-tool write --no-ask-user --session-id $sid --silent 2>$null } finally { Pop-Location }
+  # The model may narrate between tool calls; keep only the JSON lines so score.ps1 can parse the file.
+  $res = @($res | Where-Object { $_ -match '^\{' })
   [IO.File]::WriteAllText("$PWD/$pred", (($res -join "`n") + "`n"), $utf8)
   $croot = if ($env:COPILOT_HOME) { $env:COPILOT_HOME } else { "$env:USERPROFILE/.copilot" }
   $ev = "$croot/session-state/$sid/events.jsonl"
@@ -36,6 +38,6 @@ if ($agent -eq 'copilot') {
   $rep = & "$PSScriptRoot/report.ps1" copilot $ev
   $idx = [array]::IndexOf($rep, ($rep | Where-Object { $_ -like '| req | calls*' } | Select-Object -First 1))
   $c = ($rep[$idx + 2] -split '[|]') | ForEach-Object { $_.Trim() }
-  "Agent's own log: cost $($c[7]), $($c[1]) model calls"
+  "Agent's own log: cost $($c[7]), $($c[2]) model calls"
   exit 0
 }

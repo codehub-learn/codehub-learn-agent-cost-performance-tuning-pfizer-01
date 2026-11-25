@@ -22,7 +22,8 @@ agent=copilot
 if [ "$agent" = copilot ]; then
   sid="$(cat /proc/sys/kernel/random/uuid 2>/dev/null || uuidgen 2>/dev/null || node -e "console.log(crypto.randomUUID())")"
   pred="logs/predictions-$mode$tag.jsonl"
-  ( cd ../triage-work && copilot -p "$(cat triage-prompt.txt)" --model claude-haiku-5.5 --max-ai-credits 30 --deny-tool shell --deny-tool write --no-ask-user --session-id "$sid" --silent "$@" 2>/dev/null ) | tr -d '\r' > "$pred"
+  # The model may narrate between tool calls; keep only the JSON lines so score.sh can parse the file.
+  ( cd ../triage-work && copilot -p "$(cat triage-prompt.txt)" --model claude-haiku-5.5 --max-ai-credits 30 --deny-tool shell --deny-tool write --no-ask-user --session-id "$sid" --silent "$@" 2>/dev/null ) | tr -d '\r' | { grep '^{' || true; } > "$pred"
   events="${COPILOT_HOME:-$HOME/.copilot}/session-state/$sid/events.jsonl"
   bash scripts/score.sh "$pred" | sed -n 2p
   bash scripts/latency.sh "$events"
